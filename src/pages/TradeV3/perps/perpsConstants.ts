@@ -111,7 +111,8 @@ export const MPs = [
     asks: 'FPTSdA4vPQRz4KyjKi5YYdNNq9EbKDSgKMNyadrbVhG8',
     event_queue: '2Kv94KZTX8yePkdNZT1zXpzDaTpLYLpeiv7Gp8vLA6kL',
     tick_size: 100,
-    decimals: 5
+    decimals: 5,
+    pairName: 'SOL-PERP'
   }
 ]
 
