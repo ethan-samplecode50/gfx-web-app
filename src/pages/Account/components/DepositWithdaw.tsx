@@ -9,6 +9,7 @@ import { ModalHeader, SETTING_MODAL } from '../../TradeV3/InfoBanner'
 import { DepositWithdraw } from '../../TradeV3/perps/DepositWithdraw'
 import { GET_USER_FUND_TRANSFERS } from '../../TradeV3/perps/perpsConstants'
 import { httpClient } from '../../../api'
+import { Pagination } from './Pagination'
 
 const WRAPPER = styled.div`
   ${tw`flex flex-col w-full`}
@@ -39,9 +40,13 @@ const HISTORY = styled.div`
   ${tw`flex flex-col w-full h-full`}
   border: 1px solid #3c3c3c;
   border-top: none;
+  height: calc(100vh - 180px);
 
+  .history-items-root-container {
+    height: 100%;
+  }
   .history-items-container {
-    height: 450px;
+    height: calc(100% - 40px);
     overflow: auto;
   }
 
@@ -76,14 +81,7 @@ const HISTORY = styled.div`
   }
 
   .pagination-container {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    border-top: 1px solid #3c3c3c;
-  }
-  .pagination-container > div {
-    margin-right: 10px;
-    margin-top: 10px;
+    height: 40px;
   }
   .deposit {
     background: linear-gradient(97deg, #f7931a 4.25%, #ac1cc7 97.61%);
@@ -122,7 +120,8 @@ const DepositWithdrawHistory: FC = () => {
       params: {
         API_KEY: 'zxMTJr3MHk7GbFUCmcFyFV4WjiDAufDp',
         devnet: isDevnet,
-        walletAddress: publicKey.toString(),
+        // walletAddress: publicKey.toString(),
+        walletAddress: 'Hwix1jZD2WF9SQP57bpcjSAUzuJ956HDwgdNJbm6Tt1P',
         page: pagination.page,
         limit: pagination.limit
       }
@@ -171,7 +170,7 @@ const DepositWithdrawHistory: FC = () => {
       </ACCOUNTHEADER>
       <HISTORY>
         {fundTransfers.length ? (
-          <div>
+          <div className="history-items-root-container">
             <div className="history-items-container">
               {fundTransfers.map((transfer) => (
                 <div key={transfer._id} className="history-item">
@@ -184,11 +183,9 @@ const DepositWithdrawHistory: FC = () => {
                 </div>
               ))}
             </div>
-            {/* <div className="pagination-container"> */}
-            {/*   <div> */}
-            {/*     <p>1 of 20 Transactions</p> */}
-            {/*   </div> */}
-            {/* </div> */}
+            <div className="pagination-container">
+              <Pagination pagination={pagination} setPagination={setPagination} />
+            </div>
           </div>
         ) : (
           <div className="no-deposits-found">

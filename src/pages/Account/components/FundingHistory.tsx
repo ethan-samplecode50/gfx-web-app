@@ -12,6 +12,7 @@ import { DepositWithdraw } from '../../TradeV3/perps/DepositWithdraw'
 import { httpClient } from '../../../api'
 import { GET_USER_FUNDING_HISTORY } from '../../TradeV3/perps/perpsConstants'
 import { useTraderConfig } from '../../../context/trader_risk_group'
+import { Pagination } from './Pagination'
 
 const WRAPPER = styled.div`
   ${tw`flex flex-col w-full`}
@@ -68,9 +69,14 @@ const ACCOUNTHEADER = styled.div`
 const HISTORY = styled.div`
   ${tw`flex flex-col w-full h-full`}
   border: 1px solid #3c3c3c;
+  height: calc(100vh - 222px);
+
+  .history-items-root-container {
+    height: 100%;
+  }
 
   .history-items-container {
-    height: 400px;
+    height: calc(100% - 40px);
     overflow: auto;
   }
   .pair-container {
@@ -91,6 +97,12 @@ const HISTORY = styled.div`
     ${tw`pl-1`}
   }
 
+  .pagination-container {
+    height: 40px;
+  }
+  .history-item:last-child {
+    border-bottom: none;
+  }
   .no-funding-found {
     max-width: 155px;
     display: flex;
@@ -106,16 +118,6 @@ const HISTORY = styled.div`
     color: #636363;
     font-size: 15px;
     font-weight: 600;
-  }
-
-  .pagination-container {
-    display: flex;
-    justify-content: flex-end;
-    border-top: 1px solid #3c3c3c;
-  }
-  .pagination-container > div {
-    margin-right: 10px;
-    margin-top: 10px;
   }
 
   .deposit {
@@ -215,13 +217,11 @@ const FundingHistory: FC = () => {
         <ACCOUNTVALUESCONTAINER>
           <ACCOUNTVALUE>
             <p>Cumulative Funding:</p>
-            <p>-$0.00</p>
-          </ACCOUNTVALUE>
-        </ACCOUNTVALUESCONTAINER>
-        <ACCOUNTVALUESCONTAINER>
-          <ACCOUNTVALUE>
-            <p>Unsettled Funding:</p>
-            <p>$0.00</p>
+            <p>
+              $
+              {Number(traderInfo.traderRiskGroup.fundingBalance.m.toString()) /
+                10 ** Number(traderInfo.traderRiskGroup.fundingBalance.exp.toString())}
+            </p>
           </ACCOUNTVALUE>
         </ACCOUNTVALUESCONTAINER>
       </ACCOUNTVALUESFLEX>
@@ -232,7 +232,7 @@ const FundingHistory: FC = () => {
       </ACCOUNTHEADER>
       <HISTORY>
         {fundingHistory.length ? (
-          <div>
+          <div className="history-items-root-container">
             <div className="history-items-container">
               {fundingHistory.map((item) => (
                 <div key={item._id} className="history-item">
@@ -250,16 +250,14 @@ const FundingHistory: FC = () => {
                 </div>
               ))}
             </div>
-            {/* <div className="pagination-container"> */}
-            {/*   <div> */}
-            {/*     <p>1 of 20 Transactions</p> */}
-            {/*   </div> */}
-            {/* </div> */}
+            <div className="pagination-container">
+              <Pagination pagination={pagination} setPagination={setPagination} />
+            </div>
           </div>
         ) : (
           <div className="no-funding-found">
             <img src={`/img/assets/NoPositionsFound_${mode}.svg`} alt="no-funding-found" />
-            <p>No deposits Found</p>
+            <p>No Funding Found</p>
             {!connected && <Connect />}
             {connected && (
               <button onClick={() => setDepositWithdrawModal(true)} className="deposit">

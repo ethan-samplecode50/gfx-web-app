@@ -9,7 +9,6 @@ import { ModalHeader, SETTING_MODAL } from '../../TradeV3/InfoBanner'
 import { DepositWithdraw } from '../../TradeV3/perps/DepositWithdraw'
 import { useTraderConfig } from '../../../context/trader_risk_group'
 import { getPerpsPrice } from '../../TradeV3/perps/utils'
-
 const WRAPPER = styled.div`
   ${tw`flex flex-col w-full`}
   margin: 15px;
@@ -19,7 +18,31 @@ const WRAPPER = styled.div`
 `
 
 const ACCOUNTVALUESFLEX = styled.div`
-  ${tw`flex flex-row gap-x-4`}
+  ${tw`flex flex-row flex-wrap gap-x-4`}
+  .health-container {
+    ${tw`flex items-center`}
+    margin-left: auto;
+  }
+
+  .health-icon {
+    ${tw`flex items-center gap-x-2`}
+  }
+
+  .bar-holder {
+    ${tw`flex gap-x-2`}
+  }
+  .bars {
+    ${tw`h-5 w-1.5 mr-2.5 inline-block rounded-average`}
+  }
+  .bars:last-child {
+    ${tw`mr-2`}
+  }
+  .green {
+    ${tw`bg-green-2`}
+  }
+  .red {
+    ${tw`bg-red-1`}
+  }
 `
 
 const ACCOUNTVALUESCONTAINER = styled.div`
@@ -149,6 +172,29 @@ const AccountOverview: FC = () => {
     } else return 0
   }, [traderInfo.averagePosition, traderInfo.averagePosition.quantity, connected])
 
+  const accountHealth = useMemo(() => {
+    const health = Number(traderInfo.health)
+    if (health) return health
+    return 100
+  }, [traderInfo.health])
+
+  const getHealthData = () => {
+    const percent = accountHealth
+    let barColour = ''
+    if (percent <= 20) barColour = 'red'
+    else if (percent > 20 && percent <= 80) barColour = 'yellow'
+    else barColour = 'green'
+    return (
+      <div className="bar-holder">
+        <span>
+          {[0, 20, 40, 60, 80].map((item, index) => (
+            <div key={index} className={percent <= item ? 'bars gray' : `bars ${barColour}`}></div>
+          ))}
+        </span>
+        <span className="value">{percent}%</span>
+      </div>
+    )
+  }
   return (
     <WRAPPER>
       {depositWithdrawModal && (
@@ -189,6 +235,13 @@ const AccountOverview: FC = () => {
             <p>${userVolume}</p>
           </ACCOUNTVALUE>
         </ACCOUNTVALUESCONTAINER>
+        <div className="health-container">
+          <div className="health-icon">
+            <span className="key">Health</span>
+            <img src="/img/assets/heart-red.svg" alt="heart-icon" width="19" height="17" className="heart-icon" />
+            {getHealthData()}
+          </div>
+        </div>
       </ACCOUNTVALUESFLEX>
       <ACCOUNTHEADER>
         {columns.map((item, index) => (
